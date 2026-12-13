@@ -1,0 +1,30 @@
+[project]
+name = "board-api"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "a.fomin", email = "a.fomin@anc.net.ua" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.168.0",
+    "pydantic[email]>=2.14.4",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+board_api = "board_api.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+link-mode = "copy"
