@@ -1,24 +1,59 @@
+import logging
+import sys
+
 import uvicorn
+from pathlib import Path as FilePath
 from fastapi import FastAPI, Request, Response, HTTPException, Query, Body
+from fastapi.openapi.docs import get_swagger_ui_html
+from starlette.staticfiles import StaticFiles
 
-from posts import routes as posts_router
-from rand import routes as rand_router
+from src.core.my_errors import MyHttpExceptions
+from src.core.settings import Settings, get_settings
 
-app = FastAPI()
-app.include_router(posts_router.router)
-app.include_router(rand_router.router)
+from projects import routes as project_router
+from tasks import routes as task_router
 
 
-class MyHttpExceptions:
-    @staticmethod
-    def bad_request() -> HTTPException:
-        return HTTPException(
-            status_code=400, detail="Ошибка клиента. Запрос не обработан."
-        )
+def create_app() -> FastAPI:
+    settings = get_settings()
+    new_app = FastAPI(
+        docs_url=None,
+        title=settings.app.name,
+        description="API приложения аналога Jira",
+        version="1.0.0",
+        openapi_tags=[
+            {
+                "name": "Project",
+                "description": "Управление проектами",
+            },
+            {
+                "name": "Task",
+                "description": "Управление задачами",
+            },
+        ],
+    )
+    new_app.state.settings = settings
 
-    @staticmethod
-    def unauthorized() -> HTTPException:
-        return HTTPException(status_code=401, detail="Не авторизован.")
+    new_app.include_router(project_router.router)
+    new_app.include_router(task_router.router)
+    return new_app
+
+
+app = create_app()
+
+static_dir = FilePath(__file__).resolve().parent.parent / "static" / "swagger-ui"
+app.mount("/static/swagger-ui", StaticFiles(directory=static_dir), name="swagger-ui")
+
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui_html():
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url or "/openapi.json",
+        title=f"{app.title} - Swagger UI",
+        swagger_js_url="/static/swagger-ui/swagger-ui-bundle.js",
+        swagger_css_url="/static/swagger-ui/swagger-ui.css",
+        swagger_favicon_url="/static/swagger-ui/favicon-32x32.png",
+    )
 
 
 @app.get("/auth")

@@ -1,0 +1,64 @@
+from fastapi import APIRouter, Depends
+
+from .schema import (
+    ProjectCreateRequest,
+    ProjectCreateResponse,
+    ProjectPatchRequest,
+    ProjectPatchResponse,
+    project_id_path_schema,
+    ProjectGetResponse,
+)
+from .service import ProjectServiceDeps
+
+router = APIRouter(prefix="/v1/projects", tags=["projects"])
+
+
+@router.post(
+    "/",
+    response_model=ProjectCreateResponse,
+    status_code=201,
+)
+async def create_project(
+    data: ProjectCreateRequest,
+    service: ProjectServiceDeps,
+):
+    print("============POST===============")
+    res = await service.create(data)
+    return ProjectCreateResponse(
+        id=res.id,
+        name=res.name,
+    )
+
+
+@router.get(
+    "/{project_id}",
+    response_model=ProjectGetResponse,
+    description="Получает проект по его id",
+)
+async def get_project(
+    project_id: project_id_path_schema,
+    service: ProjectServiceDeps,
+):
+    project = await service.get_project_by_id(project_id)
+    return ProjectGetResponse(
+        id=project.id,
+        name=project.name,
+        description=project.description,
+        key=project.key,
+    )
+
+
+@router.patch(
+    "/{project_id}",
+    response_model=ProjectPatchResponse,
+)
+async def update_project(
+    project_id: project_id_path_schema,
+    data: ProjectPatchRequest = Depends(),
+):
+    return ProjectPatchResponse(
+        id=project_id,
+        key="someKey",
+        name=data.name or "empty",
+        description=data.description or "empty",
+    )
