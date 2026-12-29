@@ -9,6 +9,7 @@ from src.core.base_models.base_models import PatchBaseModel, NonEmptyStr
 
 project_id_path_schema = Annotated[int, Path(ge=0)]
 
+
 class ProjectGetResponse(BaseModel):
     id: int
     key: str
@@ -17,6 +18,7 @@ class ProjectGetResponse(BaseModel):
 
 
 class ProjectPatchRequest(PatchBaseModel):
+    key: NonEmptyStr | None = None
     name: NonEmptyStr | None = None
     description: NonEmptyStr | None = None
 

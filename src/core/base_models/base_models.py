@@ -2,9 +2,9 @@ from typing import Annotated, Any
 
 from pydantic import model_validator, Field, ConfigDict, BaseModel
 
-
 # Удобный переиспользуемый тип для непустых опциональных строк
 NonEmptyStr = Annotated[str, Field(min_length=1)]
+
 
 class PatchBaseModel(BaseModel):
     model_config = ConfigDict(
@@ -23,5 +23,3 @@ class PatchBaseModel(BaseModel):
     def to_update_dict(self) -> dict[str, Any]:
         # Готовый метод, чтобы не забывать писать exclude_unset=True
         return self.model_dump(exclude_unset=True)
-
-

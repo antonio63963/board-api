@@ -7,7 +7,7 @@ from fastapi import Depends
 from core.db import DbSessionDependency
 from core.my_errors import MyHttpExceptions
 from projects.model import Project
-from projects.schema import ProjectCreateRequest
+from projects.schema import ProjectCreateRequest, ProjectPatchRequest
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ class ProjectRepository:
     ) -> Project | None:
         return await self.db_session.get(Project, project_id)
 
-    async def create(self, project: Project) -> Project:
+    async def save(self, project: Project) -> Project:
         self.db_session.add(project)
         await self.db_session.commit()
         await self.db_session.refresh(project)

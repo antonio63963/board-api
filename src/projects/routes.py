@@ -54,11 +54,13 @@ async def get_project(
 )
 async def update_project(
     project_id: project_id_path_schema,
-    data: ProjectPatchRequest = Depends(),
+    service: ProjectServiceDeps,
+    data: ProjectPatchRequest,
 ):
+    project = await service.update(project_id, data)
     return ProjectPatchResponse(
-        id=project_id,
-        key="someKey",
-        name=data.name or "empty",
-        description=data.description or "empty",
+        id=project.id,
+        key=project.key,
+        name=project.name or "",
+        description=project.description or "",
     )
