@@ -5,6 +5,7 @@ from fastapi import HTTPException, Path
 from pydantic import Field
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from core.my_errors import MyHttpExceptions
 from src.core.base_models.base_models import PatchBaseModel, NonEmptyStr
 
 project_id_path_schema = Annotated[int, Path(ge=0)]
@@ -21,6 +22,17 @@ class ProjectPatchRequest(PatchBaseModel):
     key: NonEmptyStr | None = None
     name: NonEmptyStr | None = None
     description: NonEmptyStr | None = None
+
+    @model_validator(mode="after")
+    def validate_patch(self) -> "ProjectPatchRequest":
+        # Если ключ передали явно как null — сразу ошибка (в БД он NOT NULL)
+        if "key" in self.model_fields_set and self.key is None:
+            raise ValueError("key cannot be null")
+        # Если вообще ничего не передали
+        if not self.model_fields_set:
+            raise ValueError("Nothing to update")
+
+        return self
 
 
 class ProjectPatchResponse(BaseModel):

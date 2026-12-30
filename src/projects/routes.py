@@ -64,3 +64,15 @@ async def update_project(
         name=project.name or "",
         description=project.description or "",
     )
+@router.delete(
+    "/{project_id}",
+    description='Удаляет проект по id',
+    status_code=204,
+)
+async def delete_project(
+    project_id: project_id_path_schema,
+    service: ProjectServiceDeps,
+):
+     await service.delete_one(project_id)
+     return {"status_code": 204}
+

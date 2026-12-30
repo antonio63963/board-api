@@ -10,7 +10,7 @@ class MyHttpExceptions:
         )
 
     @staticmethod
-    def not_found(message: str | None) -> HTTPException:
+    def not_found(message: str | None = None) -> HTTPException:
         return HTTPException(
             status_code=404,
             detail=message or "Not found.",
@@ -25,6 +25,13 @@ class MyHttpExceptions:
         return HTTPException(
             status_code=409,
             detail=message or "Conflict.",
+        )
+
+    @staticmethod
+    def not_valid(message: str | None = None) -> HTTPException:
+        return HTTPException(
+            status_code=422,
+            detail=message or "Not valid.",
         )
 
     @staticmethod

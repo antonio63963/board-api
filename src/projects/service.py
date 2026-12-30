@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 
 from core.my_errors import MyHttpExceptions
 from projects.model import Project
@@ -45,13 +45,29 @@ class ProjectService:
             raise MyHttpExceptions.server_error()
 
     async def update(self, project_id: int, data: ProjectPatchRequest) -> Project:
-        project = await self.repo.get_project_by_id(project_id)
-        if project is None:
+        try:
+            updated_project = await self.repo.update(
+                project_id,
+                data.to_update_dict(),
+            )
+        except Exception as e:
+            logger.error(e, exc_info=True)
+            raise MyHttpExceptions.server_error()
+
+        if updated_project is None:
             raise MyHttpExceptions.not_found("Project not found")
-        patch = data.to_update_dict()
-        for field, value in patch.items():
-            setattr(project, field, value)
-        return await self.repo.save(project)
+        return updated_project
+
+    async def delete_one(self, project_id: int) -> None:
+        try:
+            updated_id = await self.repo.delete_one(project_id)
+        except Exception as e:
+            logger.info(e, exc_info=True)
+            raise MyHttpExceptions.server_error()
+
+        if updated_id is None:
+            raise MyHttpExceptions.not_found("Project not found")
+
 
 ProjectServiceDeps = Annotated[
     ProjectService,

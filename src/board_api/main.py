@@ -5,6 +5,8 @@ import uvicorn
 from pathlib import Path as FilePath
 from fastapi import FastAPI, Request, Response, HTTPException, Query, Body
 from fastapi.openapi.docs import get_swagger_ui_html
+from pydantic import ValidationError
+from starlette.responses import JSONResponse
 from starlette.staticfiles import StaticFiles
 
 from src.core.my_errors import MyHttpExceptions
@@ -43,6 +45,11 @@ app = create_app()
 
 static_dir = FilePath(__file__).resolve().parent.parent / "static" / "swagger-ui"
 app.mount("/static/swagger-ui", StaticFiles(directory=static_dir), name="swagger-ui")
+
+
+@app.exception_handler(ValidationError)
+async def pydantic_validation_handler(request: Request, exc: ValidationError):
+    return JSONResponse(status_code=422, content={"detail": exc.errors()})
 
 
 @app.get("/docs", include_in_schema=False)
