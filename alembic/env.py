@@ -12,6 +12,7 @@ from src.core.settings import get_settings
 # my imports
 from src.core.db import Base
 import src.projects.model
+import src.tasks.model
 
 config = context.config
 if config.config_file_name is not None:

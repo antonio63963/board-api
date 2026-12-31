@@ -1,10 +1,13 @@
+import typing
 from typing import Any
 
 from sqlalchemy import String, Text
-from sqlalchemy.orm import Mapped, mapped_column, MappedAsDataclass
+from sqlalchemy.orm import Mapped, mapped_column, MappedAsDataclass, relationship
 
 from src.core.db import Base
 
+if typing.TYPE_CHECKING:
+    from src.tasks.model import Task
 
 class Project(MappedAsDataclass, Base):
     __tablename__ = "projects"
@@ -22,6 +25,12 @@ class Project(MappedAsDataclass, Base):
     )
     name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    tasks: Mapped[list["Task"]] = relationship(
+        "Task",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
     def __init__(self, key: str, name: str | None, description: str | None, **kw: Any):
         super().__init__(**kw)
